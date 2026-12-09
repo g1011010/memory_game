@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bescheidomat</title>
+<meta name="claude:search" content="Ein Generator für Sätze in feinstem Amtsdeutsch, die nach Vorschrift klingen und sich beim zweiten Lesen als Witz entpuppen. Auf Knopfdruck erscheint ein neuer Satz als Behördenbescheid mit Aktenzeichen, Betreff und Eingangsstempel, dazu Vorlesen, Kopieren und eine Liste früherer Bescheide. A German bureaucracy jargon joke generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;800&family=Barlow+Semi+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, deadpan: the straight face of an official letter
+   IDEA a Bescheid from a fictional authority, lying on a green file folder
+   PICTURE the letter itself, large: letterhead, Aktenzeichen, Betreff, the sentence, signature and a violet Eingangsstempel
+   COLOUR folder green ground, white paper, black ink, stamp violet, red correction ink for the accent
+   TYPE Barlow Semi Condensed for letterhead and title, Barlow for the letter
+   LAYOUT modest title on top, letter full width, actions under it, earlier Bescheide last; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#9fb59a,#16201a);--ink:light-dark(#141414,#ecefe9);--muted:light-dark(#4f5a4f,#a7b3a8);--paper:light-dark(#fdfdfb,#1f2a23);--line:light-dark(#d3d8d0,#34423a);--head:light-dark(#18301f,#e6efe7);--stamp:light-dark(#4b3fb4,#a59cff);--red:light-dark(#c0261e,#ff7d72);--btnInk:light-dark(#fff,#16201a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Barlow",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 48px}
+header{margin-bottom:22px;color:var(--head)}
+h1{font:800 clamp(34px,5.5vw,50px)/1.05 "Barlow Semi Condensed",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;max-width:34em}
+.letter{position:relative;background:var(--paper);border-radius:3px;padding:clamp(22px,5vw,52px);box-shadow:0 1px 0 rgba(0,0,0,.08),0 18px 34px -24px rgba(0,0,0,.45)}
+.lh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:start;padding-bottom:16px;border-bottom:1.5px solid var(--ink)}
+.org b{display:block;font:800 21px/1.15 "Barlow Semi Condensed",sans-serif}
+.org span{color:var(--muted);font-size:14px}
+.meta{display:grid;grid-template-columns:auto auto;gap:2px 12px;font-size:14px}
+.meta dt{color:var(--muted)}
+.meta dd{margin:0;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.betreff{font-weight:800;margin:22px 0 4px}
+.anrede{margin:16px 0 10px}
+.say{margin:0;font-size:clamp(21px,2.8vw,28px);line-height:1.36;letter-spacing:-.005em;text-wrap:pretty;min-height:5.5em}
+.say.fade{animation:in .45s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sig{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-top:26px}
+.sig p{margin:0}
+.sig .gez{font-style:italic;color:var(--muted)}
+.stamp{flex:none;width:118px;height:118px;border:3px double var(--stamp);border-radius:50%;color:var(--stamp);display:grid;place-content:center;text-align:center;transform:rotate(-12deg);font:800 15px/1.15 "Barlow Semi Condensed",sans-serif;opacity:.85}
+.stamp small{display:block;font-size:13px;font-weight:600;margin-top:4px}
+.stamp.hit{animation:hit .35s ease-out}
+@keyframes hit{0%{transform:rotate(-12deg) scale(1.35);opacity:0}70%{transform:rotate(-12deg) scale(.96);opacity:.9}100%{transform:rotate(-12deg) scale(1)}}
+.wv{position:absolute;top:14px;right:18px;color:var(--red);font:800 14px "Barlow Semi Condensed",sans-serif;transform:rotate(3deg)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px;align-items:center}
+.btn{font:inherit;font-weight:600;min-height:48px;padding:12px 20px;border-radius:4px;border:1.5px solid var(--head);background:var(--paper);color:var(--ink);cursor:pointer}
+.btn.main{background:var(--head);color:var(--btnInk);font-weight:800;padding-inline:28px}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid var(--stamp);outline-offset:3px}
+.hint{color:var(--head);font-size:14px;margin-left:auto}
+kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 6px;background:var(--paper);color:var(--ink)}
+.toast{color:var(--head);font-weight:600;font-size:14px;min-height:22px}
+h2{font:800 22px "Barlow Semi Condensed",sans-serif;margin:26px 0 8px;color:var(--head)}
+ol{list-style:none;margin:0;padding:0 18px;background:var(--paper);border-radius:3px}
+li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px}
+li:last-child{border-bottom:0}
+li b{color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted)}
+@media(max-width:600px){.lh{grid-template-columns:1fr}.hint{display:none}.btn.main{flex:1 1 100%}.stamp{width:96px;height:96px;font-size:13px}li{grid-template-columns:1fr;gap:2px}.wv{display:none}}
+@media(prefers-reduced-motion:reduce){.say.fade,.stamp.hit{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Bescheidomat</h1>
+    <p class="sub">Amtsdeutsch, das nach Vorschrift klingt. Bitte zweimal lesen.</p>
+  </header>
+
+  <article class="letter" aria-live="polite">
+    <span class="wv">Wiedervorlage!</span>
+    <div class="lh">
+      <div class="org"><b>Amt für Zuständigkeitsklärung</b><span>Referat IV b, Grundsatzangelegenheiten</span></div>
+      <dl class="meta">
+        <dt>Aktenzeichen</dt><dd id="az">IV b – 0815/26</dd>
+        <dt>Datum</dt><dd id="date"></dd>
+        <dt>Bescheid Nr.</dt><dd id="count">001</dd>
+      </dl>
+    </div>
+    <p class="betreff">Betreff: Ihr Vorgang</p>
+    <p class="anrede">Sehr geehrte Damen und Herren,</p>
+    <p class="say" id="say">Nach eingehender Prüfung der Sach- und Rechtslage teilen wir Ihnen mit, dass der Vordruck „Antrag auf Erteilung eines Vordrucks“ derzeit vergriffen ist.</p>
+    <div class="sig">
+      <div><p>Mit freundlichen Grüßen</p><p>Im Auftrag</p><p class="gez">gez. Sachbearbeitung</p></div>
+      <div class="stamp" id="stamp" aria-hidden="true">EINGEGANGEN<small id="sdate"></small></div>
+    </div>
+  </article>
+
+  <div class="actions">
+    <button class="btn main" id="gen">Neuer Bescheid</button>
+    <button class="btn" id="speak">Vorlesen</button>
+    <button class="btn" id="copy">Kopieren</button>
+    <span class="hint">oder <kbd>Leertaste</kbd> drücken</span>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <h2>Frühere Bescheide</h2>
+  <ol id="hist"></ol>
+</div>
+
+<script>
+{
+const OPEN = [
+  'Nach eingehender Prüfung der Sach- und Rechtslage',
+  'Im Rahmen der Digitalisierungsoffensive des Landes',
+  'Gemäß § 14 Abs. 3 Satz 2 der Verwaltungsvorschrift in der derzeit gültigen Fassung',
+  'Unter Berücksichtigung aller ermessensrelevanten Gesichtspunkte',
+  'Auf Grundlage des Beschlusses des Arbeitskreises Verwaltungsvereinfachung',
+  'Im Zuge der fortschreitenden Entbürokratisierung',
+  'Nach Abstimmung mit den zuständigen Fachreferaten',
+  'Zur Gewährleistung eines bürgernahen Verwaltungshandelns',
+  'In Umsetzung des Onlinezugangsgesetzes',
+  'Vorbehaltlich der Zustimmung des Personalrats',
+  'Im Interesse einer zügigen und unbürokratischen Bearbeitung',
+  'Bezugnehmend auf Ihr Schreiben vom 3. März des vergangenen Jahres',
+  'Nach Anhörung aller Beteiligten',
+  'Im Nachgang zu unserer Dienstbesprechung',
+  'Unbeschadet etwaiger Rechtsbehelfe'
+];
+// [after an opener (verb second), standalone]
+const BRIDGE = [
+  ['teilen wir Ihnen mit', 'Wir teilen Ihnen mit'],
+  ['dürfen wir Ihnen mitteilen', 'Wir dürfen Ihnen mitteilen'],
+  ['wird hiermit bestätigt', 'Hiermit wird bestätigt'],
+  ['ist festzustellen', 'Es ist festzustellen'],
+  ['freuen wir uns, Ihnen mitteilen zu können', 'Wir freuen uns, Ihnen mitteilen zu können'],
+  ['weisen wir Sie darauf hin', 'Wir weisen Sie darauf hin'],
+  ['geben wir Ihnen hiermit bekannt', 'Hiermit geben wir Ihnen bekannt'],
+  ['bedauern wir, Ihnen mitteilen zu müssen', 'Wir bedauern, Ihnen mitteilen zu müssen']
+];
+// each completes "…, dass"
+const PUNCH = [
+  'Ihr Antrag auf beschleunigte Bearbeitung derzeit bearbeitet wird und voraussichtlich in 14 Monaten abgeschlossen sein wird.',
+  'das Formular zur Vereinfachung der Antragstellung künftig nur noch zusammen mit dem Begleitformular zum Vereinfachungsformular eingereicht werden kann.',
+  'die Stabsstelle Digitalisierung ab sofort ausschließlich per Fax erreichbar ist.',
+  'der Arbeitskreis Bürokratieabbau seinen Abschlussbericht vorgelegt hat, der die Einrichtung zweier weiterer Arbeitskreise empfiehlt.',
+  'für die Feststellung unserer Nichtzuständigkeit eine Verwaltungsgebühr von 35 Euro erhoben wird.',
+  'Ihre Online-Terminbuchung erfolgreich eingegangen ist und der Termin nun persönlich vor Ort abgeholt werden kann.',
+  'die Wartezeit dank eines neuen Leitsystems um 40 % verkürzt werden konnte, das Ihnen bereits am Eingang mitteilt, dass es heute nichts mehr wird.',
+  'Ihre Anfrage zum Bearbeitungsstand Ihrer Anfrage als neue Anfrage erfasst wurde und sich daher hinten anstellt.',
+  'für die Ausstellung einer Meldebescheinigung keine Meldebescheinigung mehr erforderlich ist, sofern eine Meldebescheinigung vorgelegt wird.',
+  'nach der erfolgreichen Einführung der E-Akte jede Akte nun in zweifacher Form geführt wird: digital und, zur Sicherheit, ausgedruckt.',
+  'sämtliche Dienststellen im Zuge der Papiereinsparung künftig per Rundschreiben in fünffacher Ausfertigung über die papierlose Kommunikation unterrichtet werden.',
+  'der Brandschutzbeauftragte die Notausgänge aus Sicherheitsgründen hat abschließen lassen.',
+  'Ihre Unterlagen vollständig vorliegen, mit Ausnahme derjenigen, die zur Feststellung der Vollständigkeit erforderlich sind.',
+  'die Zuständigkeit für Ihr Anliegen mit Wirkung vom 1. Januar auf eine Stelle übertragen wurde, die noch gegründet werden muss.',
+  'die Umfrage zur Zufriedenheit mit dem Bürgerservice ausschließlich persönlich im Bürgerservice abgegeben werden kann.',
+  'Ihre E-Mail ordnungsgemäß ausgedruckt, abgestempelt und der Poststelle zum Einscannen zugeleitet wurde.',
+  'Ihr Antrag auf eine Ausnahmegenehmigung abgelehnt wurde, da Ausnahmen von der Ausnahmeregelung nicht vorgesehen sind.',
+  'die Stelle zur Vermeidung überflüssiger Stellen planmäßig um vier Stellen aufgestockt wurde.',
+  'Ihr Ableben mangels persönlichen Erscheinens leider nicht beurkundet werden kann.',
+  'das Verfahren nun vollständig digitalisiert ist und das PDF-Formular bequem ausgedruckt, handschriftlich ausgefüllt und wieder eingescannt werden kann.',
+  'die vorübergehende Schließung des Amtes wegen Personalmangels erst nach Genehmigung durch das zuständige, derzeit unbesetzte Referat erfolgen kann.',
+  'Ihre Beschwerde über die lange Bearbeitungsdauer zuständigkeitshalber an die Abteilung mit der längsten Bearbeitungsdauer weitergeleitet wurde.',
+  'Anträge ausschließlich mit blauem Kugelschreiber auszufüllen sind, die Ablehnung jedoch wie gewohnt in Rot erfolgt.',
+  'die Behörde ihr neues Leitbild „schnell, einfach, bürgernah“ nach dreijähriger Abstimmung nunmehr verabschiedet hat.',
+  'die Sitzung zur Verkürzung der Sitzungsdauer auf unbestimmte Zeit verlängert wurde.',
+  'der Vordruck „Antrag auf Erteilung eines Vordrucks“ derzeit vergriffen ist.',
+  'Ihre Unterschrift zwar eindeutig, jedoch nicht leserlich genug ist, um als eigenhändig zu gelten.',
+  'der Kugelschreiber an Schalter 3 laut Inventarliste weiterhin Eigentum des Landes ist und daher an der Kette verbleibt.',
+  'die Frist zur Einreichung Ihres Widerspruchs gewahrt wurde, Ihr Widerspruch jedoch vor Beginn der Frist einging und daher als verfrüht zurückzuweisen ist.',
+  'die Projektgruppe „Agile Verwaltung“ ihren Zeitplan für die kommenden sieben Jahre verbindlich festgelegt hat.',
+  'die neue Bürger-App alle Behördengänge bündelt und Ihnen nach dem Herunterladen den nächstgelegenen Behördengang anzeigt.',
+  'das Merkblatt zur Verständlichkeit amtlicher Schreiben nach Rücksprache mit der Rechtsabteilung um 26 Seiten Erläuterungen ergänzt wurde.',
+  'Ihr Antrag aus formalen Gründen nicht bearbeitet werden konnte, da er zu früh, zu vollständig und ohne vorherige Rückfrage einging.'
+];
+
+const $ = id => document.getElementById(id);
+const say = $('say'), hist = $('hist'), toast = $('toast'), stamp = $('stamp');
+const now = new Date(), yy = String(now.getFullYear()).slice(-2);
+const today = now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+$('date').textContent = today; $('sdate').textContent = today;
+let history = [], bags = {}, made = 1, curAz = $('az').textContent;
+try { const s = JSON.parse(localStorage.getItem('bescheid') || '{}'); if (Array.isArray(s.history)) history = s.history.slice(0, 8); } catch (e) {}
+
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const draw = (key, list) => { if (!bags[key] || !bags[key].length) bags[key] = shuffle(list.map((_, i) => i)); return list[bags[key].pop()]; };
+const az = () => 'IV b – ' + String(100 + Math.floor(Math.random() * 9900)).padStart(4, '0') + '/' + yy;
+
+function sentence() {
+  const b = draw('b', BRIDGE), p = draw('p', PUNCH);
+  return Math.random() < 0.3 ? b[1] + ', dass ' + p : draw('o', OPEN) + ' ' + b[0] + ', dass ' + p;
+}
+function save() { try { localStorage.setItem('bescheid', JSON.stringify({ history })); } catch (e) {} }
+function renderHist() {
+  hist.innerHTML = history.length ? '' : '<li class="empty">Noch keine Vorgänge. Bitte einen neuen Bescheid anfordern.</li>';
+  for (const h of history) {
+    const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span');
+    b.textContent = h.az.replace('IV b – ', 'Az. '); s.textContent = h.s;
+    li.append(b, s); hist.append(li);
+  }
+}
+function generate() {
+  history.unshift({ az: curAz, s: say.textContent }); history = history.slice(0, 8);
+  say.textContent = sentence(); curAz = az(); $('az').textContent = curAz;
+  made++; $('count').textContent = String(made).padStart(3, '0');
+  for (const el of [say, stamp]) { el.classList.remove('fade', 'hit'); void el.offsetWidth; }
+  say.classList.add('fade'); stamp.classList.add('hit');
+  toast.textContent = ''; save(); renderHist();
+}
+function flash(m) { toast.textContent = m; clearTimeout(flash.t); flash.t = setTimeout(() => toast.textContent = '', 2200); }
+
+$('gen').addEventListener('click', generate);
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(say.textContent); flash('Kopiert.'); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(say); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); flash('Markiert. Mit Strg+C oder Cmd+C kopieren.'); }
+});
+$('speak').addEventListener('click', () => {
+  try {
+    const ss = window.speechSynthesis; if (!ss) throw 0;
+    ss.cancel(); const u = new SpeechSynthesisUtterance(say.textContent); u.lang = 'de-DE'; u.rate = 0.95;
+    const v = ss.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('de')); if (v) u.voice = v;
+    ss.speak(u);
+  } catch (e) { flash('Vorlesen wird in diesem Browser nicht unterstützt.'); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); generate(); }
+});
+
+say.textContent = sentence(); curAz = az(); $('az').textContent = curAz;
+renderHist();
+}
+</script>
+</body>
+</html>
