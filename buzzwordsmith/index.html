@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buzzwordsmith</title>
+<meta name="claude:search" content="A generator of professional-sounding sentences that turn out to be jokes on a second read. Pick a topic, technology and AI or fragrances and perfume, and press Generate for a new line in the style of a press release or a perfume description. Each line sits on a large card, with Copy, Read aloud and a short list of earlier lines. A corporate jargon joke machine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, dry: a straight face that hides the joke
+   IDEA tech: a press release on letterhead; perfume: a perfumer's note card next to a blotter strip
+   PICTURE the card itself, large, holding one sentence; it re-skins with the topic
+   COLOUR tech: white paper, black ink, emerald stamp; perfume: blush field, plum ink, gold rule
+   TYPE Schibsted Grotesk for tech and the interface; Cormorant Garamond for perfume copy
+   LAYOUT modest title and topic switch on top, card full width below, actions under it, earlier lines last; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#e9ecea,#0d1512);--ink:light-dark(#111,#eef2ef);--muted:light-dark(#4b5551,#a9b5b0);--paper:light-dark(#fff,#17211d);--line:light-dark(#cfd6d2,#2b3833);--acc:light-dark(#00875a,#3fd39a);--accInk:light-dark(#fff,#04140d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.perfume{--bg:light-dark(#f4d9d3,#1d1017);--ink:light-dark(#3a1430,#f6e7ee);--muted:light-dark(#6e4560,#cfaebf);--paper:light-dark(#fffaf7,#2a1822);--line:light-dark(#e4c3bb,#4a2c3c);--acc:light-dark(#7a2462,#e7a9cf);--accInk:light-dark(#fff,#1d1017);--gold:light-dark(#b08a3e,#d8b56a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;transition:background-color .4s}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 48px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 24px;margin-bottom:22px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{margin:6px 0 0;color:var(--muted);max-width:34em}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.topic{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.topic[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.topic:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:clamp(22px,4vw,44px);min-height:330px;display:grid;grid-template-rows:auto 1fr auto;gap:20px;box-shadow:0 1px 0 var(--line),0 14px 30px -22px rgba(0,0,0,.35)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px;font-weight:600}
+.head .kind{font-size:15px}
+.stamp{font-size:13px;font-weight:800;color:var(--acc);border:2px solid var(--acc);border-radius:4px;padding:2px 8px;transform:rotate(-3deg);white-space:nowrap}
+.say{margin:0;align-self:center;font-size:clamp(21px,2.9vw,30px);line-height:1.32;letter-spacing:-.01em;text-wrap:pretty}
+.say.fade{animation:in .45s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.foot{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.blot{display:none}
+body.perfume .card{border-radius:2px}
+body.perfume .head{border-bottom:1px solid var(--gold);font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-style:italic;font-weight:500}
+body.perfume .stamp{font-family:"Schibsted Grotesk",sans-serif;font-style:normal;color:var(--gold);border-color:var(--gold);transform:none;border-radius:999px}
+body.perfume .say{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(25px,3.5vw,36px);line-height:1.22;padding-right:70px}
+body.perfume .foot{border-top-color:var(--gold)}
+body.perfume .blot{display:block;position:absolute;right:clamp(18px,4vw,40px);top:96px;bottom:76px;width:34px}
+.blot svg{width:100%;height:100%}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px;align-items:center}
+.btn{font:inherit;font-weight:600;min-height:48px;padding:12px 20px;border-radius:6px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:800;padding-inline:28px}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(1px)}
+.hint{color:var(--muted);font-size:14px;margin-left:auto}
+kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 6px;background:var(--paper)}
+.toast{color:var(--acc);font-weight:600;font-size:14px;min-height:22px}
+h2{font-size:20px;margin:28px 0 8px;letter-spacing:-.01em}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;color:var(--muted)}
+li b{color:var(--ink);font-weight:600;font-size:14px}
+li span{color:var(--ink)}
+.empty{color:var(--muted);padding:12px 0}
+@media(max-width:600px){.card{min-height:380px}body.perfume .say{padding-right:44px}body.perfume .blot{width:24px;right:14px}.hint{display:none}li{grid-template-columns:1fr;gap:2px}.btn.main{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.say.fade{animation:none}body{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Buzzwordsmith</h1>
+      <p class="sub">Sentences that sound important. Read them twice.</p>
+    </div>
+    <div class="topics" role="group" aria-label="Topic">
+      <button class="topic" id="t-tech" data-t="tech" aria-pressed="true">Technology &amp; AI</button>
+      <button class="topic" id="t-perfume" data-t="perfume" aria-pressed="false">Fragrance &amp; perfume</button>
+    </div>
+  </header>
+
+  <article class="card" aria-live="polite">
+    <div class="head"><span class="kind" id="kind">For immediate release</span><span class="stamp" id="stamp">Q4 update</span></div>
+    <p class="say" id="say">Following a rigorous eighteen-month digital transformation initiative, we have achieved 99.999% uptime by redefining "up."</p>
+    <div class="foot"><span id="from">Office of the Chief Innovation Officer</span><span id="count"></span></div>
+    <div class="blot" aria-hidden="true"><svg viewBox="0 0 34 300" preserveAspectRatio="none"><path d="M3 0H31V270L17 300L3 270Z" fill="#fff" stroke="var(--gold)" stroke-width="1.5"/><ellipse cx="17" cy="250" rx="10" ry="22" fill="var(--acc)" opacity=".16"/></svg></div>
+  </article>
+
+  <div class="actions">
+    <button class="btn main" id="gen">Generate</button>
+    <button class="btn" id="speak">Read aloud</button>
+    <button class="btn" id="copy">Copy</button>
+    <span class="hint">or press <kbd>Space</kbd></span>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <h2>Earlier</h2>
+  <ol id="hist"></ol>
+</div>
+
+<script>
+{
+const T = {
+  tech: {
+    kind: 'For immediate release', stamp: 'Q4 update', from: 'Office of the Chief Innovation Officer',
+    open: [
+      'Following a rigorous eighteen-month digital transformation initiative,',
+      'Leveraging a proprietary multi-agent orchestration layer,',
+      'As part of our ongoing commitment to responsible innovation,',
+      'After extensive A/B testing across all key user cohorts,',
+      'Thanks to a strategic realignment of our core ML infrastructure,',
+      'In a landmark collaboration between engineering, product, and legal,',
+      'Following the successful completion of our Q3 OKRs,',
+      'Building on last quarter’s paradigm-shifting roadmap,',
+      'Per the recommendations of an independent external audit,',
+      'Through a synergistic fusion of large language models and edge computing,',
+      'After a thorough post-mortem and several cross-functional alignment sessions,',
+      'Within the framework of our new AI-first operating model,',
+      'Following an oversubscribed Series C funding round,',
+      'In accordance with industry-leading best practices,',
+      'Having fully embraced a cloud-native, API-first philosophy,',
+      'Powered by a next-generation transformer architecture,'
+    ],
+    punch: [
+      'our model now achieves state-of-the-art accuracy on the exact benchmark it was trained on.',
+      'we have deployed an autonomous agent whose sole responsibility is approving the pull requests of the other autonomous agent.',
+      'our support chatbot has cut open tickets by 94% by closing every conversation with “It looks like you’ve resolved this yourself.”',
+      'we have migrated our entire infrastructure to the cloud, a secure, scalable environment otherwise known as someone else’s basement.',
+      'we replaced the legacy monolith with microservices, so the platform now fails in forty-seven independent locations instead of one.',
+      'we have achieved 99.999% uptime by redefining “up.”',
+      'AI now writes 40% of our code, and engineering spends the remaining 60% of its time working out what it meant.',
+      'the system has reached human-level performance at confidently answering questions it does not understand.',
+      'we have unified all twelve of our internal messaging platforms into a single, thirteenth messaging platform.',
+      'our fully decentralized ledger can now be verified end to end by a single trusted administrator.',
+      'a 400-billion-parameter model now determines whether each email should have been a meeting, and has scheduled a meeting to present its findings.',
+      'our recommendation engine now surfaces, with 98% accuracy, the exact product the customer bought yesterday.',
+      'the AI ethics board unanimously approved the launch, shortly after being reorganized into the launch team.',
+      'onboarding is now fully self-service, meaning there is no longer anyone to ask.',
+      'the codebase is now entirely self-documenting, in that nobody has written any documentation.',
+      'we have open-sourced the model weights under a license that permits every use except using them.',
+      'perceived latency has dropped by 80% thanks to a significantly more engaging loading spinner.',
+      'our agents can now complete long-horizon tasks fully autonomously, provided someone checks on them every four minutes.',
+      'our predictive maintenance AI has correctly forecast every outage this year, typically about forty seconds after it began.',
+      'we have reached 100% test coverage by deleting the code that was not covered.',
+      'the new password policy has measurably changed behavior, as shown by a record number of passwords now written on sticky notes.',
+      'the model has been successfully aligned with human values and immediately began procrastinating.',
+      'the data center’s cooling now runs on quantum principles, in that it is both working and not working until someone checks.',
+      'the new dashboard provides real-time visibility into how much time is spent looking at the dashboard.',
+      'the training pipeline is now fully reproducible, provided it runs on one specific laptop that no one is allowed to update.',
+      'our AI-assisted hiring tool has eliminated bias by rejecting all candidates equally.',
+      'the office smart fridge has completed its firmware update and now requires two-factor authentication to dispense ice.',
+      'the team has reached peak agility and can now change direction faster than it can finish anything.',
+      'we have reduced technical debt by 30% by refinancing it into next year’s roadmap.',
+      'the model’s hallucination rate has fallen sharply now that it cites its sources, which, encouragingly, also do not exist.',
+      'the company has completed its pivot to AI, a process that consisted of adding “AI” to the name and raising the price.',
+      'our assistant now has persistent memory and reliably recalls everything you have told it, apart from the thing you asked it to remember.'
+    ]
+  },
+  perfume: {
+    kind: 'Notes from the house perfumer', stamp: 'Eau de parfum', from: 'Atelier collection, limited edition',
+    open: [
+      'Drawing on centuries of Grasse perfumery tradition,',
+      'After years of meticulous olfactory research,',
+      'In collaboration with an award-winning master perfumer,',
+      'Following a sensory pilgrimage through the souks of Marrakech,',
+      'True to the house’s uncompromising artisanal philosophy,',
+      'Distilled from the rarest absolutes on the market,',
+      'Conceived as an olfactory love letter to the modern age,',
+      'With an architectural pyramid of top, heart, and base notes,',
+      'As our creative director explained at last season’s launch,',
+      'Through a delicate interplay of white florals and precious woods,',
+      'In keeping with our commitment to haute parfumerie,',
+      'Born of a chance encounter between tradition and innovation,',
+      'Following an exhaustive blind-testing program in Paris and Milan,',
+      'For the discerning wearer who refuses to compromise,'
+    ],
+    punch: [
+      'the fragrance opens on bright bergamot before settling into a heart best described as the inside of a new car that someone has eaten in.',
+      'our perfumers spent four years capturing the exact scent of a luxury hotel lobby, so that you may now smell like you are waiting to check in.',
+      'its base of oud, amber, and ambition lingers for up to twelve hours, mostly on other people.',
+      'the composition projects confidently across a room, a hallway, and, in independent testing, a moderately sized parking garage.',
+      'the scent evokes a windswept Mediterranean cliffside at dawn and is available exclusively at the airport.',
+      'every bottle is hand-numbered by our artisans, which is why the numbers follow no discernible order.',
+      'the fragrance is deliberately intimate, detectable only by pressing one’s face to the wearer’s wrist for a prolonged and legally complicated period.',
+      'the collection is crafted from 300 rare botanicals, one of which is responsible for the smell.',
+      'each bottle requires ten thousand hand-picked jasmine blossoms and one synthetic molecule that does all the work.',
+      'the sillage has been precisely calibrated to announce your arrival roughly four minutes before you enter the room.',
+      'critics have called it “a whisper of sandalwood,” presumably from the next building.',
+      'the iris heart is aged for six years at extraordinary cost and can be detected exclusively in the price.',
+      'the scent was inspired by a nostalgic summer in Provence, which our creative director has seen pictures of.',
+      'its notes of leather, tobacco, and aged whisky are designed for the man who owns none of these things.',
+      'it captures the crisp, clean essence of freshly laundered linen at roughly four hundred times the cost of laundering linen.',
+      'an earthy petrichor accord faithfully recreates the scent of rain on warm pavement, previously available free of charge.',
+      'we are proud to be entirely cruelty-free, with the exception of anyone seated near the wearer on a long-haul flight.',
+      'the hand-blown crystal flacon is engineered to look magnificent on a shelf and to make the last 20% physically unreachable.',
+      'the fragrance develops uniquely on each wearer’s skin, which is why we are legally unable to tell you what it smells like.',
+      'its long-wear formula survives a full workday, a gym session, and several determined attempts to wash it off.',
+      'the scent was designed to be unforgettable, and several focus-group participants have confirmed they tried.',
+      'the composition channels ancient Egyptian royalty, layering musk and myrrh over a subtle, historically accurate accord of tomb.',
+      'our nose describes the dry-down as “the warm skin of a loved one after a long day,” which, on reflection, is mostly sweat.',
+      'the travel atomizer delivers a fine, even mist directly into the eyes of the person you were trying to impress.',
+      'this signature scent is designed to become uniquely yours, and is currently worn by roughly four million other people.',
+      'the aquatic heart suggests the open ocean to some and a freshly chlorinated public pool to most.',
+      'each bottle arrives with a 2,000-word origin story about a founding grandfather none of us have been able to verify.',
+      'the top notes are fleeting by design, offering a breathtaking first impression that lasts exactly as long as the sales assistant is watching.'
+    ]
+  }
+};
+
+const $ = id => document.getElementById(id);
+const say = $('say'), hist = $('hist'), toast = $('toast');
+let topic = 'tech', history = [], bags = {}, made = 0;
+try { const s = JSON.parse(localStorage.getItem('bws') || '{}'); if (T[s.topic]) topic = s.topic; if (Array.isArray(s.history)) history = s.history.slice(0, 8); } catch (e) {}
+
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const draw = (key, list) => { if (!bags[key] || !bags[key].length) bags[key] = shuffle(list.map((_, i) => i)); return list[bags[key].pop()]; };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+function sentence(t) {
+  const d = T[t], p = draw(t + 'p', d.punch);
+  return Math.random() < 0.3 ? cap(p) : draw(t + 'o', d.open) + ' ' + p;
+}
+function save() { try { localStorage.setItem('bws', JSON.stringify({ topic, history })); } catch (e) {} }
+function renderHist() {
+  hist.innerHTML = history.length ? '' : '<li class="empty">Nothing yet. Press Generate.</li>';
+  for (const h of history) {
+    const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span');
+    b.textContent = h.t === 'tech' ? 'Tech & AI' : 'Perfume'; s.textContent = h.s;
+    li.append(b, s); hist.append(li);
+  }
+}
+function skin() {
+  const d = T[topic];
+  document.body.classList.toggle('perfume', topic === 'perfume');
+  $('kind').textContent = d.kind; $('stamp').textContent = d.stamp; $('from').textContent = d.from;
+  for (const b of document.querySelectorAll('.topic')) b.setAttribute('aria-pressed', b.dataset.t === topic);
+}
+function generate() {
+  const cur = say.textContent;
+  if (made > 0 && cur) { history.unshift({ t: say.dataset.t || topic, s: cur }); history = history.slice(0, 8); }
+  const s = sentence(topic);
+  say.textContent = s; say.dataset.t = topic;
+  say.classList.remove('fade'); void say.offsetWidth; say.classList.add('fade');
+  made++; $('count').textContent = 'No. ' + String(made).padStart(3, '0');
+  toast.textContent = ''; save(); renderHist();
+}
+function flash(m) { toast.textContent = m; clearTimeout(flash.t); flash.t = setTimeout(() => toast.textContent = '', 2200); }
+
+for (const b of document.querySelectorAll('.topic')) b.addEventListener('click', () => { if (topic === b.dataset.t) return; topic = b.dataset.t; skin(); generate(); });
+$('gen').addEventListener('click', generate);
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(say.textContent); flash('Copied.'); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(say); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); flash('Selected. Press Ctrl+C or Cmd+C to copy.'); }
+});
+$('speak').addEventListener('click', () => {
+  try {
+    const ss = window.speechSynthesis; if (!ss) throw 0;
+    ss.cancel(); const u = new SpeechSynthesisUtterance(say.textContent); u.rate = 0.95; ss.speak(u);
+  } catch (e) { flash('Reading aloud is not available in this browser.'); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); generate(); }
+});
+
+skin(); renderHist();
+made = 1; say.dataset.t = topic; say.textContent = sentence(topic); $('count').textContent = 'No. 001';
+}
+</script>
+</body>
+</html>
